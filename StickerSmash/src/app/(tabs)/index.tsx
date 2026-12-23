@@ -1,7 +1,7 @@
 import domtoimage from 'dom-to-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, ImageSourcePropType, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { captureRef } from 'react-native-view-shot';
@@ -24,9 +24,11 @@ export default function EditorScreen() {
   const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions();
   const canvasRef = useRef<View>(null);
 
-  if (mediaPermission === null) {
-    requestMediaPermission();
-  }
+  useEffect(() => {
+    if (Platform.OS !== 'web' && mediaPermission === null) {
+      requestMediaPermission();
+    }
+  }, [mediaPermission, requestMediaPermission]);
 
   const handlePickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
