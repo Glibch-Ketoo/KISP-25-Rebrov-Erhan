@@ -1,7 +1,8 @@
+import domtoimage from 'dom-to-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { useRef, useState } from 'react';
-import { Alert, ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { Alert, ImageSourcePropType, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { captureRef } from 'react-native-view-shot';
 
@@ -48,17 +49,33 @@ export default function EditorScreen() {
   };
 
   const handleSave = async () => {
-    try {
-      const snapshotUri = await captureRef(canvasRef, {
-        height: 440,
-        quality: 1,
-      });
-      await MediaLibrary.saveToLibraryAsync(snapshotUri);
-      if (snapshotUri) {
-        Alert.alert('Сохранено!', 'Скриншот сохранён в галерею.');
+    if (Platform.OS !== 'web') {
+      try {
+        const snapshotUri = await captureRef(canvasRef, {
+          height: 440,
+          quality: 1,
+        });
+        await MediaLibrary.saveToLibraryAsync(snapshotUri);
+        if (snapshotUri) {
+          Alert.alert('Сохранено!', 'Скриншот сохранён в галерею.');
+        }
+      } catch (err) {
+        console.error('Ошибка сохранения (mobile):', err);
       }
-    } catch (err) {
-      console.error('Ошибка сохранения:', err);
+    } else {
+      try {
+        const dataUrl = await domtoimage.toJpeg(canvasRef.current as unknown as Node, {
+          quality: 0.95,
+          width: 320,
+          height: 440,
+        });
+        const anchor = document.createElement('a');
+        anchor.download = 'sticker-smash.jpeg';
+        anchor.href = dataUrl;
+        anchor.click();
+      } catch (err) {
+        console.error('Ошибка сохранения (web):', err);
+      }
     }
   };
 

@@ -10,7 +10,7 @@ export default function TabLayout() {
           backgroundColor: '#25292e',
         },
         headerShadowVisible: false,
-        headerTintColor: '#fff',
+        headerTintColor: '#ffffff',
         tabBarStyle: {
           backgroundColor: '#25292e',
         },
@@ -35,6 +35,15 @@ export default function TabLayout() {
               color={color}
               size={24}
             />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="time"
+        options={{
+          title: 'Время и дата',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'time' : 'time-outline'} color={color} size={24} />
           ),
         }}
       />
